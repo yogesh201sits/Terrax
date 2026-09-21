@@ -13,6 +13,7 @@
     "@terrax/database": "workspace:*",
     "@terrax/otel": "workspace:*",
     "@terrax/semantic": "workspace:*",
+    "@terrax/error-analysis": "workspace:*",
     "@terrax/shared": "workspace:*",
     "hono": "latest"
   },

@@ -18,6 +18,7 @@
       "dependencies": {
         "@clerk/backend": "^3.18.1",
         "@terrax/database": "workspace:*",
+        "@terrax/error-analysis": "workspace:*",
         "@terrax/otel": "workspace:*",
         "@terrax/semantic": "workspace:*",
         "@terrax/shared": "workspace:*",
@@ -71,6 +72,16 @@
         "@types/node": "^26.2.0",
         "@types/pg": "^8.23.1",
         "prisma": "^7.9.1",
+        "typescript": "latest",
+      },
+    },
+    "packages/error-analysis": {
+      "name": "@terrax/error-analysis",
+      "version": "0.0.1",
+      "dependencies": {
+        "@terrax/otel": "workspace:*",
+      },
+      "devDependencies": {
         "typescript": "latest",
       },
     },
@@ -437,6 +448,8 @@
     "@terrax/api": ["@terrax/api@workspace:apps/api"],
 
     "@terrax/database": ["@terrax/database@workspace:packages/database"],
+
+    "@terrax/error-analysis": ["@terrax/error-analysis@workspace:packages/error-analysis"],
 
     "@terrax/otel": ["@terrax/otel@workspace:packages/otel"],
 

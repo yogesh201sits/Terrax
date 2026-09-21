@@ -17,8 +17,9 @@ model Project {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  apiKeys ApiKey[]
-  traces  Trace[]
+  apiKeys     ApiKey[]
+  traces      Trace[]
+  errorGroups ErrorGroup[]
 
   @@index([userId])
   @@map("projects")
@@ -95,6 +96,62 @@ model Trace {
   @@unique([projectId, traceId])
   @@index([projectId])
   @@map("traces")
+}
+
+model ErrorGroup {
+  id         String   @id @default(uuid())
+
+  projectId  String
+  fingerprint String
+
+  type       String?
+  message    String?
+  spanName   String?
+
+  firstSeen  DateTime
+  lastSeen   DateTime
+
+  occurrenceCount Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  events  ErrorEvent[]
+
+  @@unique([projectId, fingerprint])
+  @@index([projectId, lastSeen])
+  @@index([projectId, occurrenceCount])
+  @@map("error_groups")
+}
+
+model ErrorEvent {
+  id          String   @id @default(uuid())
+
+  errorGroupId String
+
+  traceId     String
+  spanId      String
+  spanName    String
+
+  type        String?
+  message     String?
+  stacktrace  String?
+
+  timestamp   DateTime
+
+  source      String
+
+  attributes Json?
+
+  createdAt   DateTime @default(now())
+
+  errorGroup ErrorGroup @relation(fields: [errorGroupId], references: [id], onDelete: Cascade)
+
+  @@index([errorGroupId, timestamp])
+  @@index([traceId])
+  @@index([spanId])
+  @@map("error_events")
 }
 
 model Span {
