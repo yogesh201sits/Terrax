@@ -9,6 +9,7 @@ import apiKeys from "./routes/api-keys";
 import dashboardTraces from "./routes/dashboard-traces";
 import notifications from "./routes/notifications";
 import analytics from "./routes/analytics";
+import errors from "./routes/errors";
 
 const app = new Hono<{
   Variables: AppVariables;
@@ -35,5 +36,6 @@ app.route("/v1", dashboardTraces);
 app.route("/v1", traces);
 app.route("/v1", notifications);
 app.route("/v1", analytics);
+app.route("/v1/errors", errors);
 
 export default app;
