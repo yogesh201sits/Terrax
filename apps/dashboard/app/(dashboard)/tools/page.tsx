@@ -99,6 +99,7 @@ export default async function ToolsPage({
           description="Monitor tool execution and performance"
         />
 
+        {/* Overview */}
         <section className="space-y-3">
           <div>
             <h2 className="text-sm font-medium">
@@ -118,6 +119,7 @@ export default async function ToolsPage({
           />
         </section>
 
+        {/* Execution activity */}
         <section className="space-y-3">
           <div>
             <h2 className="text-sm font-medium">
@@ -135,6 +137,7 @@ export default async function ToolsPage({
           />
         </section>
 
+        {/* Tool performance */}
         <section className="space-y-3">
           <div>
             <h2 className="text-sm font-medium">

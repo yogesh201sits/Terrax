@@ -1,50 +1,95 @@
 import type { LucideIcon } from "lucide-react";
 
-import { Card, CardContent } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-
-interface AnalyticsStatProps {
+type AnalyticsStatProps = {
   label: string;
   value: string;
-  description?: string;
   icon: LucideIcon;
-  trend?: {
-    value: string;
-    positive?: boolean;
-  };
-  className?: string;
-}
+};
 
 export function AnalyticsStat({
   label,
   value,
   icon: Icon,
-  className,
 }: AnalyticsStatProps) {
   return (
-    <Card
-      className={cn(
-        "rounded-lg border shadow-none",
-        className,
-      )}
-    >
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground">
-              {label}
-            </p>
+    <div className="relative pt-3">
+      {/* Pin */}
+      <div className="absolute left-1/2 top-0 z-20 -translate-x-1/2">
+        <div className="relative h-4 w-4 rounded-full border border-black/20 bg-zinc-800 shadow-[0_2px_4px_rgba(0,0,0,0.25)]">
+          <div className="absolute left-[3px] top-[2px] h-1.5 w-1.5 rounded-full bg-white/25" />
+        </div>
+      </div>
 
-            <p className="text-xl font-semibold tracking-tight">
+      {/* Paper */}
+      <div
+        className="
+          relative
+          min-h-[132px]
+          overflow-visible
+          border
+          border-border/80
+          bg-[#fffdf7]
+          px-5
+          py-5
+          shadow-[2px_4px_10px_rgba(0,0,0,0.07)]
+
+          after:pointer-events-none
+          after:absolute
+          after:bottom-[-9px]
+          after:left-0
+          after:right-0
+          after:h-4
+          after:bg-[#fffdf7]
+          after:content-['']
+          after:[clip-path:polygon(
+            0% 15%,
+            7% 55%,
+            14% 25%,
+            21% 70%,
+            29% 30%,
+            36% 65%,
+            43% 20%,
+            50% 75%,
+            57% 30%,
+            64% 65%,
+            71% 25%,
+            78% 70%,
+            86% 30%,
+            93% 60%,
+            100% 25%,
+            100% 100%,
+            0% 100%
+          )]
+        "
+      >
+        {/* Paper texture */}
+        <div
+          className="
+            pointer-events-none
+            absolute
+            inset-0
+            opacity-[0.035]
+            [background-image:radial-gradient(#000_0.7px,transparent_0.7px)]
+            [background-size:5px_5px]
+          "
+        />
+
+        <div className="relative flex h-full flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-muted-foreground">
+              {label}
+            </span>
+
+            <Icon className="h-4 w-4 text-muted-foreground" />
+          </div>
+
+          <div className="pt-7">
+            <p className="text-2xl font-semibold tracking-tight">
               {value}
             </p>
           </div>
-
-          <div className="flex size-8 items-center justify-center rounded-md border bg-muted/40">
-            <Icon className="size-4 text-muted-foreground" />
-          </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

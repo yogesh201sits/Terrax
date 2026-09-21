@@ -1,11 +1,5 @@
-"use client";
-
 import Link from "next/link";
-import {
-  AlertCircle,
-  ArrowUpRight,
-  ChevronRight,
-} from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import type { ErrorGroup } from "@/lib/api/errors";
 
@@ -13,170 +7,180 @@ type ErrorsTableProps = {
   errors: ErrorGroup[];
 };
 
-function formatDate(value: string): string {
+function formatRelativeDate(value: string): string {
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
     return "—";
   }
 
-  return new Intl.DateTimeFormat("en-IN", {
+  const diff = Date.now() - date.getTime();
+  const minutes = Math.floor(diff / 60_000);
+
+  if (minutes < 1) {
+    return "just now";
+  }
+
+  if (minutes < 60) {
+    return `${minutes}m ago`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+
+  if (hours < 24) {
+    return `${hours}h ago`;
+  }
+
+  const days = Math.floor(hours / 24);
+
+  if (days < 30) {
+    return `${days}d ago`;
+  }
+
+  return date.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
+  });
 }
 
-function truncate(
-  value: string | null,
-  length: number,
-): string {
-  if (!value) return "Unknown error";
-
-  if (value.length <= length) {
-    return value;
+function getErrorTitle(error: ErrorGroup): string {
+  if (error.type) {
+    return error.type;
   }
 
-  return `${value.slice(0, length)}…`;
+  if (error.message) {
+    const firstLine = error.message.split("\n")[0]?.trim();
+
+    if (firstLine) {
+      return firstLine.length > 90
+        ? `${firstLine.slice(0, 90)}…`
+        : firstLine;
+    }
+  }
+
+  return "Unknown error";
+}
+
+function getErrorMessage(error: ErrorGroup): string {
+  if (!error.message) {
+    return "No error message available";
+  }
+
+  const firstLine = error.message
+    .split("\n")
+    .map((line) => line.trim())
+    .find(Boolean);
+
+  return firstLine || "No error message available";
 }
 
 export function ErrorsTable({
   errors,
 }: ErrorsTableProps) {
-  if (errors.length === 0) {
-    return (
-      <div className="rounded-lg border">
-        <div className="flex min-h-80 flex-col items-center justify-center px-6 text-center">
-          <div className="flex size-10 items-center justify-center rounded-full border">
-            <AlertCircle className="size-4 text-muted-foreground" />
-          </div>
-
-          <h3 className="mt-4 text-sm font-semibold">
-            No errors recorded
-          </h3>
-
-          <p className="mt-1 max-w-sm text-xs leading-5 text-muted-foreground">
-            Errors captured from OpenTelemetry spans will
-            appear here once your agent starts reporting
-            failures.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="overflow-hidden rounded-lg border">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[820px] text-sm">
-          <thead>
-            <tr className="border-b bg-muted/30">
-              <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
-                Error
-              </th>
+    <div className="w-full">
+      {errors.map((error, index) => {
+        const title = getErrorTitle(error);
+        const message = getErrorMessage(error);
 
-              <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
-                Span
-              </th>
+        return (
+          <Link
+            key={error.id}
+            href={`/errors/${error.id}`}
+            className="
+              group relative flex min-h-[72px] items-center
+              px-4 transition-colors
+              hover:bg-muted/30
+            "
+          >
+            {/* Row separator */}
+            {index > 0 && (
+              <div className="absolute inset-x-0 top-0 h-px bg-border" />
+            )}
 
-              <th className="px-4 py-3 text-right text-xs font-medium text-muted-foreground">
-                Occurrences
-              </th>
+            {/* Checkbox / selection indicator */}
+            <div className="flex w-8 shrink-0 items-center">
+              <span
+                className="
+                  size-3.5 rounded-[3px] border border-muted-foreground/30
+                  bg-background
+                  transition-colors
+                  group-hover:border-muted-foreground/60
+                "
+              />
+            </div>
 
-              <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
-                First seen
-              </th>
+            {/* Issue */}
+            <div className="min-w-0 flex-1 py-3 pr-4">
+              <div className="flex min-w-0 items-center gap-2">
+                {/* Error status */}
+                <span
+                  className="
+                    size-2 shrink-0 rounded-full
+                    bg-red-500
+                  "
+                />
 
-              <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
-                Last seen
-              </th>
+                <span className="truncate text-[13px] font-medium">
+                  {title}
+                </span>
+              </div>
 
-              <th className="w-10 px-2 py-3" />
-            </tr>
-          </thead>
+              <p className="mt-1 truncate pl-4 text-xs text-muted-foreground">
+                {message}
+              </p>
 
-          <tbody>
-            {errors.map((error) => (
-              <tr
-                key={error.id}
-                className="group border-b last:border-b-0 transition-colors hover:bg-muted/30"
-              >
-                <td className="max-w-[420px] px-4 py-4">
-                  <Link
-                    href={`/errors/${error.id}`}
-                    className="block"
+              {error.spanName && (
+                <div className="mt-1.5 pl-4">
+                  <span
+                    className="
+                      inline-flex max-w-[220px] truncate
+                      rounded bg-muted/60 px-1.5 py-0.5
+                      font-mono text-[10px]
+                      text-muted-foreground
+                    "
                   >
-                    <div className="flex items-start gap-3">
-                      <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border border-destructive/20 bg-destructive/5">
-                        <AlertCircle className="size-3.5 text-destructive" />
-                      </div>
-
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">
-                          {truncate(error.message, 100)}
-                        </p>
-
-                        <div className="mt-1 flex items-center gap-2">
-                          {error.type && (
-                            <span className="rounded border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                              {error.type}
-                            </span>
-                          )}
-
-                          <span className="truncate text-xs text-muted-foreground">
-                            {truncate(error.fingerprint, 70)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                </td>
-
-                <td className="px-4 py-4">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {error.spanName || "Unknown"}
+                    {error.spanName}
                   </span>
-                </td>
+                </div>
+              )}
+            </div>
 
-                <td className="px-4 py-4 text-right">
-                  <span className="font-semibold tabular-nums">
-                    {error.occurrenceCount.toLocaleString()}
-                  </span>
-                </td>
+            {/* Events */}
+            <div className="hidden w-[130px] shrink-0 text-right md:block">
+              <span className="text-xs font-medium tabular-nums">
+                {error.occurrenceCount.toLocaleString()}
+              </span>
 
-                <td className="whitespace-nowrap px-4 py-4 text-xs text-muted-foreground">
-                  {formatDate(error.firstSeen)}
-                </td>
+              <p className="mt-0.5 text-[10px] text-muted-foreground">
+                {error.occurrenceCount === 1
+                  ? "event"
+                  : "events"}
+              </p>
+            </div>
 
-                <td className="whitespace-nowrap px-4 py-4 text-xs text-muted-foreground">
-                  {formatDate(error.lastSeen)}
-                </td>
+            {/* Last seen */}
+            <div className="hidden w-[130px] shrink-0 text-right sm:block">
+              <span className="text-xs text-muted-foreground">
+                {formatRelativeDate(error.lastSeen)}
+              </span>
+            </div>
 
-                <td className="px-2 py-4">
-                  <Link
-                    href={`/errors/${error.id}`}
-                    aria-label={`View error ${error.id}`}
-                    className="flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-all hover:bg-muted hover:text-foreground group-hover:opacity-100"
-                  >
-                    <ChevronRight className="size-4" />
-                  </Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="flex items-center justify-between border-t bg-muted/20 px-4 py-3">
-        <p className="text-xs text-muted-foreground">
-          {errors.length}{" "}
-          {errors.length === 1 ? "error group" : "error groups"}
-        </p>
-
-        <ArrowUpRight className="size-3.5 text-muted-foreground" />
-      </div>
+            {/* Arrow */}
+            <div className="flex w-6 shrink-0 justify-end">
+              <ChevronRight
+                className="
+                  size-3.5 text-muted-foreground/40
+                  transition-transform
+                  group-hover:translate-x-0.5
+                  group-hover:text-muted-foreground
+                "
+              />
+            </div>
+          </Link>
+        );
+      })}
     </div>
   );
 }
