@@ -197,3 +197,23 @@ def test_span_set_status(setup_tracing):
 
     assert spans[0].status.status_code == StatusCode.ERROR
     assert spans[0].status.description == "Something failed"
+
+
+def test_span_set_usage_sets_total_tokens(setup_tracing):
+    with span("llm") as current_span:
+        current_span.set_usage(
+            input_tokens=120,
+            output_tokens=80,
+            reasoning_tokens=20,
+        )
+
+    spans = setup_tracing.get_finished_spans()
+
+    assert len(spans) == 1
+
+    attributes = spans[0].attributes
+
+    assert attributes["gen_ai.usage.input_tokens"] == 120
+    assert attributes["gen_ai.usage.output_tokens"] == 80
+    assert attributes["gen_ai.usage.reasoning.output_tokens"] == 20
+    assert attributes["gen_ai.usage.total_tokens"] == 200
