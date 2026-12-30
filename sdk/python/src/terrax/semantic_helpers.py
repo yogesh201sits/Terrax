@@ -128,6 +128,12 @@ def set_error(
     if not span.is_recording():
         return
 
+    if message is not None:
+        span.set_attribute(
+            "error.message",
+            message,
+        )
+
     span.set_status(
         Status(
             StatusCode.ERROR,

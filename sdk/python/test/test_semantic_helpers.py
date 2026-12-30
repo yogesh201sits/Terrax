@@ -2,12 +2,14 @@ from opentelemetry import trace
 
 from terrax import (
     set_attribute,
+    set_error,
     set_model,
     set_provider,
     set_response,
     set_usage,
 )
 from terrax import set_operation
+from opentelemetry.trace import StatusCode
 
 def test_set_model(setup_tracing):
     tracer = trace.get_tracer("test")
@@ -123,3 +125,30 @@ def test_set_operation(setup_tracing):
         exported[0].attributes["gen_ai.operation.name"]
         == "chat"
     )
+
+
+def test_set_error_sets_status_and_error_message(setup_tracing):
+    tracer = trace.get_tracer("test")
+
+    with tracer.start_as_current_span("llm"):
+        set_error("upstream timeout")
+
+    exported = setup_tracing.get_finished_spans()
+
+    assert len(exported) == 1
+    assert exported[0].status.status_code == StatusCode.ERROR
+    assert exported[0].status.description == "upstream timeout"
+    assert exported[0].attributes["error.message"] == "upstream timeout"
+
+
+def test_set_error_without_message(setup_tracing):
+    tracer = trace.get_tracer("test")
+
+    with tracer.start_as_current_span("llm"):
+        set_error()
+
+    exported = setup_tracing.get_finished_spans()
+
+    assert len(exported) == 1
+    assert exported[0].status.status_code == StatusCode.ERROR
+    assert "error.message" not in exported[0].attributes
