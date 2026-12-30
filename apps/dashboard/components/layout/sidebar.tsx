@@ -19,6 +19,7 @@ import {
   Settings,
   Wrench,
 } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 
 import { Separator } from "@/components/ui/separator";
 import {
@@ -56,6 +57,11 @@ const navigation = [
         title: "Traces",
         href: "/traces",
         icon: Activity,
+      },
+      {
+        title: "Errors",
+        href: "/errors",
+        icon: CircleAlert,
       },
       {
         title: "Graph Explorer",

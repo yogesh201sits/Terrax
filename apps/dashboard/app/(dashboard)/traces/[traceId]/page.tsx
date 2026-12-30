@@ -172,42 +172,42 @@ export default async function TraceDetailPage({
             {/* Metadata */}
             {(startTime !== null ||
               (startTime !== null && endTime !== null)) && (
-              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
-                {startTime !== null && (
-                  <>
-                    <span>
-                      Started {formatDateTime(startTime)}
-                    </span>
-                  </>
-                )}
+                <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
+                  {startTime !== null && (
+                    <>
+                      <span>
+                        Started {formatDateTime(startTime)}
+                      </span>
+                    </>
+                  )}
 
-                {startTime !== null && endTime !== null && (
-                  <>
-                    <span className="text-muted-foreground/40">
-                      ·
-                    </span>
-
-                    <span className="font-mono tabular-nums">
-                      {formatTime(startTime)}
-
-                      <span className="mx-1.5 text-muted-foreground/40">
-                        →
+                  {startTime !== null && endTime !== null && (
+                    <>
+                      <span className="text-muted-foreground/40">
+                        ·
                       </span>
 
-                      {formatTime(endTime)}
-                    </span>
+                      <span className="font-mono tabular-nums">
+                        {formatTime(startTime)}
 
-                    <span className="text-muted-foreground/40">
-                      ·
-                    </span>
+                        <span className="mx-1.5 text-muted-foreground/40">
+                          →
+                        </span>
 
-                    <span className="font-mono tabular-nums">
-                      {formatDuration(durationMs)}
-                    </span>
-                  </>
-                )}
-              </div>
-            )}
+                        {formatTime(endTime)}
+                      </span>
+
+                      <span className="text-muted-foreground/40">
+                        ·
+                      </span>
+
+                      <span className="font-mono tabular-nums">
+                        {formatDuration(durationMs)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              )}
           </div>
         </section>
 
@@ -219,25 +219,25 @@ export default async function TraceDetailPage({
           <TraceSummary roots={roots} />
         </section>
         {/* ================================================================ */}
-{/* Spans                                                            */}
-{/* ================================================================ */}
+        {/* Spans                                                            */}
+        {/* ================================================================ */}
 
-<section className="mt-8">
-  <div className="mb-4">
-    <h2 className="text-base font-semibold tracking-tight">
-      Spans
-    </h2>
+        <section className="mt-8">
+          <div className="mb-4">
+            <h2 className="text-base font-semibold tracking-tight">
+              Spans
+            </h2>
 
-    <p className="mt-1 text-xs text-muted-foreground">
-      Inspect individual operations within this trace.
-    </p>
-  </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Inspect individual operations within this trace.
+            </p>
+          </div>
 
-  <SpanTable
-    spans={spans.map((node) => node.span)}
-    projectId={activeProject.id}
-  />
-</section>
+          <SpanTable
+            spans={spans.map((node) => node.span)}
+            projectId={activeProject.id}
+          />
+        </section>
 
         {/* ================================================================ */}
         {/* Execution Tree                                                    */}
@@ -249,7 +249,7 @@ export default async function TraceDetailPage({
         {/* Timeline / Graph                                                  */}
         {/* ================================================================ */}
 
-        
+
 
         <section className="mt-8">
           <div className="mb-4">

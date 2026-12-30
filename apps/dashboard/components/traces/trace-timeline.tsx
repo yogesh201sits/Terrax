@@ -352,8 +352,9 @@ function TimelineRow({
           <TimelineGrid />
 
           <Tooltip>
-            <TooltipTrigger>
-              <button
+            <TooltipTrigger
+              render={
+                <button
                 type="button"
                 aria-label={`View ${span.name}`}
                 className={[
@@ -383,8 +384,9 @@ function TimelineRow({
                 onClick={() =>
                   setExpanded((value) => !value)
                 }
-              />
-            </TooltipTrigger>
+                />
+              }
+            />
 
             <TooltipContent
               side="top"

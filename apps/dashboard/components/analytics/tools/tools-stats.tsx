@@ -29,7 +29,7 @@ export function ToolsStats({
   avgDuration,
 }: ToolsStatsProps) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
       <AnalyticsStat
         label="Tools"
         value={totalTools.toLocaleString()}
