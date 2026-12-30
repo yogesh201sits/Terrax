@@ -132,7 +132,7 @@ def observe(
                 )
             )
 
-        def capture_output(
+        def capture_outputs(
             span: Any,
             resolved_config: Any,
             result: Any,
@@ -205,7 +205,7 @@ def observe(
                         )
 
                         if resolved_config.capture_output:
-                            capture_output(
+                            capture_outputs(
                                 span,
                                 resolved_config,
                                 result,
@@ -270,7 +270,7 @@ def observe(
                     )
 
                     if resolved_config.capture_output:
-                        capture_output(
+                        capture_outputs(
                             span,
                             resolved_config,
                             result,
