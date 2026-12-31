@@ -23,6 +23,9 @@ const features = [
 
 const metrics = ["Traces", "Latency", "Errors", "Token Usage", "Cost"];
 
+const DOCS_URL =
+  process.env.NEXT_PUBLIC_DOCS_URL ?? "http://localhost:3002/docs";
+
 export default function Home() {
   const { isSignedIn } = useUser();
 
@@ -46,6 +49,24 @@ export default function Home() {
           </Link>
 
           <div className="flex items-center gap-3">
+            <a
+              href={DOCS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="
+                rounded-lg
+                px-4
+                py-2
+                text-sm
+                font-medium
+                text-[#444444]
+                transition-colors
+                hover:bg-[#dedede]
+              "
+            >
+              SDK Docs
+            </a>
+
             {!isSignedIn && (
               <Link
                 href="/sign-in"
@@ -234,6 +255,28 @@ export default function Home() {
             >
               Explore Traces
             </Link>
+
+            <a
+              href={DOCS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="
+                rounded-xl
+                bg-[#e8e8e8]
+                px-7
+                py-3.5
+                text-sm
+                font-semibold
+                shadow-[6px_6px_12px_#c7c7c7,-6px_-6px_12px_#ffffff]
+                transition-all
+                hover:-translate-y-0.5
+                hover:shadow-[8px_8px_16px_#c5c5c5,-8px_-8px_16px_#ffffff]
+                active:translate-y-0
+                active:shadow-[inset_3px_3px_6px_#c5c5c5,inset_-3px_-3px_6px_#ffffff]
+              "
+            >
+              SDK Docs
+            </a>
           </div>
 
           <div className="mt-14 flex flex-wrap items-center justify-center gap-5">

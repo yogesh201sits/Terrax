@@ -1,0 +1,31 @@
+# Python SDK Overview
+
+The `terrax` Python SDK (`v0.1.0`) provides lightweight, OpenTelemetry-based instrumentation for Python `>=3.10` applications.
+
+## What It Provides
+
+- **Core decorator (`@observe`)** for generic sync and async functions.
+- **Semantic decorators** (`@observe_agent`, `@observe_workflow`, `@observe_llm`, `@observe_tool`, `@observe_retriever`, `@observe_embedding`) that emit standard `gen_ai.*` OpenTelemetry attributes.
+- **Manual spans** via the `with span(...) as s:` context manager.
+- **Structured events** via `event(...)`.
+- **GenAI helpers** (`set_input`, `set_output`, `set_model`, `set_provider`, `set_operation`, `set_usage`, `set_response`, `set_attribute`, `set_error`).
+- **Redaction & serialization** with configurable key redaction and payload size limits.
+
+## Dependencies
+
+- `opentelemetry-api>=1.27.0`
+- `opentelemetry-sdk>=1.27.0`
+- `opentelemetry-exporter-otlp-proto-http>=1.27.0`
+
+## Short Aliases
+
+For convenience, the SDK also exports short aliases for all semantic decorators:
+
+| Decorator | Alias |
+|---|---|
+| `observe_agent` | `agent` |
+| `observe_workflow` | `workflow` |
+| `observe_llm` | `llm` |
+| `observe_tool` | `tool` |
+| `observe_retriever` | `retriever` |
+| `observe_embedding` | `embedding` |

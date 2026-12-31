@@ -1,0 +1,32 @@
+# Manual Spans
+
+Use `span(...)` as a context manager when you want to trace a block of code instead of an entire function.
+
+```python
+from terrax import span, SpanType
+
+with span("openai.chat", kind=SpanType.LLM, attributes={"env": "prod"}) as s:
+    s.set_provider("openai")
+    s.set_model("gpt-4o")
+    s.set_usage(input_tokens=100, output_tokens=50, reasoning_tokens=10)
+    s.set_response(
+        response_id="resp_1",
+        model="gpt-4o",
+        finish_reasons=["stop"],
+    )
+    s.set_attribute("custom.key", "value")
+    s.add_event("token.stream.started", attributes={"chunk": 1})
+```
+
+## Available Methods
+
+- `set_attribute(key, value)` / `set_attributes(attributes)`
+- `set_model(model)` — sets `gen_ai.request.model`
+- `set_provider(provider)` — sets `gen_ai.provider.name`
+- `set_usage(input_tokens=..., output_tokens=..., reasoning_tokens=...)` — sets `gen_ai.usage.*` (and computes `gen_ai.usage.total_tokens` when both `input_tokens` and `output_tokens` are given)
+- `set_response(response_id=..., model=..., finish_reasons=...)` — sets `gen_ai.response.*`
+- `add_event(name, attributes=...)`
+- `record_exception(exception)`
+- `set_status(status, description=None)`
+
+Exceptions raised inside the `with` block are automatically recorded on the span with `StatusCode.ERROR` and re-raised.

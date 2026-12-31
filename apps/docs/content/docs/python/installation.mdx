@@ -1,0 +1,29 @@
+# Installation
+
+The Terrax Python SDK requires **Python `>=3.10`**.
+
+## Install from Source (Monorepo)
+
+From the `sdk/python` directory:
+
+```bash
+pip install -e .
+```
+
+## Optional Extras
+
+```bash
+# Development & testing (pytest, pytest-asyncio)
+pip install -e ".[dev]"
+
+# Optional pydantic dependency
+pip install -e ".[pydantic]"
+```
+
+## Verify Installation
+
+```python
+import terrax
+
+print(terrax.__all__)
+```

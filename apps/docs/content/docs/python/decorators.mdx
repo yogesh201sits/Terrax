@@ -1,0 +1,78 @@
+# Semantic Decorators
+
+Terrax provides specialized decorators on top of `@observe` that automatically emit OpenTelemetry GenAI semantic attributes (`gen_ai.*`). All decorators support both **sync** and **async** functions.
+
+## Generic `@observe`
+
+Use `@observe` for any custom step:
+
+```python
+from terrax import observe, SpanType
+
+@observe
+def simple_step(x: int) -> int:
+    return x + 1
+
+@observe(
+    name="custom_step",
+    kind=SpanType.GENERIC,
+    capture_input=True,
+    capture_output=True,
+    redact=["api_key", "password"],
+    max_input_size=5000,
+    max_output_size=5000,
+    input_attribute="terrax.input",
+    output_attribute="terrax.output",
+    attributes={"team": "search"},
+)
+async def async_step(query: str, api_key: str) -> dict:
+    return {"query": query}
+```
+
+Every decorated function automatically sets:
+- `terrax.sdk.name`, `terrax.sdk.version`
+- `terrax.span.type`
+- `terrax.function.name`, `terrax.function.module`
+- Exception recording + `StatusCode.ERROR` on unhandled errors (then re-raises)
+
+## Specialized Decorators
+
+| Decorator | Short Alias | `SpanType` | Attributes Set Automatically |
+|---|---|---|---|
+| `@observe_agent` | `@agent` | `agent` | `gen_ai.operation.name="invoke_agent"`, `gen_ai.agent.name`, optional `gen_ai.agent.version` |
+| `@observe_workflow` | `@workflow` | `workflow` | `gen_ai.operation.name="invoke_workflow"`, `gen_ai.workflow.name` |
+| `@observe_llm` | `@llm` | `llm` | `gen_ai.operation.name="chat"`, optional `gen_ai.request.model`, `gen_ai.provider.name` |
+| `@observe_tool` | `@tool` | `tool` | `gen_ai.operation.name="execute_tool"`, `gen_ai.tool.name`, `gen_ai.tool.type="function"` (I/O captured to `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result`) |
+| `@observe_retriever` | `@retriever` | `retriever` | `gen_ai.operation.name="retrieval"` |
+| `@observe_embedding` | `@embedding` | `embedding` | `gen_ai.operation.name="embeddings"`, optional `gen_ai.request.model` |
+
+## Example
+
+```python
+from terrax import (
+    observe_agent,
+    observe_workflow,
+    observe_llm,
+    observe_tool,
+    observe_retriever,
+    observe_embedding,
+)
+
+@observe_agent(agent_name="planner", agent_version="1.0")
+def plan(goal: str): ...
+
+@observe_workflow(name="rag_pipeline")
+def run_pipeline(query: str): ...
+
+@observe_llm(model="gpt-4o-mini", provider="openai", capture_output=True)
+def generate(prompt: str): ...
+
+@observe_tool(name="web_search", capture_input=True, capture_output=True)
+def search(query: str): ...
+
+@observe_retriever
+def fetch_docs(query: str): ...
+
+@observe_embedding(model="text-embedding-3-small")
+def embed(texts: list[str]): ...
+```

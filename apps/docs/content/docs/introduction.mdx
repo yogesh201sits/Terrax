@@ -1,0 +1,35 @@
+# Introduction
+
+**Terrax** is an OpenTelemetry-native observability platform built for AI agents.
+
+AI applications are rarely a single request and response. An agent typically orchestrates LLM calls, retrieval steps, tool executions, and sub-workflows. Terrax captures the entire execution tree as structured traces and spans so you can debug failures, inspect prompts/outputs, track token usage, and monitor latency.
+
+## How Terrax Works
+
+```text
+Your AI App (Terrax Python SDK)
+        │
+        │  OTLP/HTTP (Bearer API Key)
+        ▼
+Terrax API (/v1/traces)
+        │
+        ├── Normalizes OTel spans & extracts GenAI semantics
+        ├── Groups and fingerprints errors
+        └── Stores traces in Postgres
+        │
+        ▼
+Terrax Dashboard (Traces, Errors, Agents, LLMs, Tools)
+```
+
+## Key Features
+
+- **OpenTelemetry-native** — Reuses any existing `TracerProvider` in your app without locking you in.
+- **Sync & async support** — Decorators work transparently on both regular functions and `async def` coroutines.
+- **Semantic decorators** — First-class instrumentation for agents, workflows, LLMs, tools, retrievers, and embeddings.
+- **Privacy by default** — Input/output capture is opt-in, with built-in recursive key redaction and payload truncation.
+- **Safe telemetry** — Telemetry errors inside `@observe` never crash your application.
+
+## Next Steps
+
+- [Install the Python SDK](/docs/python/installation)
+- [Follow the Quickstart](/docs/python/quickstart)

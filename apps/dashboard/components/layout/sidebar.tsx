@@ -44,6 +44,9 @@ import {
 
 import { useProjectStore } from "@/store/project-store";
 
+const DOCS_URL =
+  process.env.NEXT_PUBLIC_DOCS_URL ?? "http://localhost:3002/docs";
+
 const navigation = [
   {
     label: "Observe",
@@ -104,9 +107,10 @@ const navigation = [
         icon: FolderKanban,
       },
       {
-        title: "SDK",
-        href: "/sdk",
+        title: "SDK Docs",
+        href: DOCS_URL,
         icon: Code2,
+        external: true,
       },
     ],
   },
@@ -239,11 +243,14 @@ export function AppSidebar() {
             <SidebarGroupContent>
               <SidebarMenu>
                 {section.items.map((item) => {
+                  const isExternal =
+                    "external" in item && item.external;
                   const isActive =
-                    pathname === item.href ||
-                    pathname.startsWith(
-                      `${item.href}/`,
-                    );
+                    !isExternal &&
+                    (pathname === item.href ||
+                      pathname.startsWith(
+                        `${item.href}/`,
+                      ));
 
                   return (
                     <SidebarMenuItem key={item.title}>
@@ -275,9 +282,17 @@ export function AppSidebar() {
                           active:shadow-[inset_4px_4px_7px_#c3c3c3,inset_-4px_-4px_7px_#ffffff]
                         `}
                         render={
-                          <Link
-                            href={projectHref(item.href)}
-                          />
+                          isExternal ? (
+                            <a
+                              href={item.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            />
+                          ) : (
+                            <Link
+                              href={projectHref(item.href)}
+                            />
+                          )
                         }
                       >
                         <item.icon

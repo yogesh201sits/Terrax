@@ -1,0 +1,18 @@
+# Context Propagation
+
+Because Terrax uses OpenTelemetry's active span context, nested calls automatically form parent-child relationships without passing trace IDs around manually.
+
+```python
+@terrax.observe_agent
+def run_agent(query: str):
+    # Child of run_agent
+    docs = retrieve_docs(query)
+    # Also a child of run_agent
+    return call_llm(query, docs)
+```
+
+This works seamlessly for:
+- Sync functions calling sync functions
+- Async coroutines awaiting async coroutines
+- Decorated functions entering manual `with span(...)` blocks
+- Helpers (`event()`, `set_input()`, `set_output()`, `set_usage()`, etc.) called anywhere inside an active span

@@ -1,0 +1,33 @@
+# Redaction & Serialization
+
+Terrax protects sensitive data and keeps telemetry payloads bounded without breaking your application.
+
+## Input/Output Capture Is Opt-In
+
+By default, both `capture_input` and `capture_output` are `False`. Enable them globally via `terrax.init()` / environment variables or per decorator:
+
+```python
+@terrax.observe(capture_input=True, capture_output=False)
+def handle_request(prompt: str, api_key: str):
+    return {"answer": "..."}
+```
+
+## Key Redaction
+
+Configure redacted keys globally with `redact=["api_key", "password"]` (or `TERRAX_REDACT=api_key,password`) or override per call:
+
+```python
+@terrax.observe(capture_input=True, redact=["api_key", "token"])
+def call_service(prompt: str, api_key: str):
+    ...
+```
+
+Matching keys are replaced **recursively and case-insensitively** inside `dict`, `list`, `tuple`, and `set` values with `"[REDACTED]"`.
+
+## Safe Serialization & Truncation
+
+All captured inputs, outputs, GenAI messages, and complex event attributes pass through `safe_serialize()`:
+1. Normalizes Python values and detects circular references (replaced with `"<circular_reference>"`).
+2. JSON-encodes using `ensure_ascii=False` and `default=str`.
+3. Falls back to `repr(value)` (and then `"<serialization_failed>"`) on unexpected errors so user code is never interrupted.
+4. Truncates payloads exceeding `max_input_size` / `max_output_size` (default `10_000` characters) with `"...<truncated>"`.
