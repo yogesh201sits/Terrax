@@ -1,0 +1,47 @@
+# Configuration
+
+Configure the SDK either by passing keyword arguments to `terrax.init()` / `terrax.configure()` or by setting `TERRAX_*` environment variables.
+
+## Options & Environment Variables
+
+| Option | Env Variable | Type | Default | Description |
+|---|---|---|---|---|
+| `api_key` | `TERRAX_API_KEY` | `str` | *(required)* | Bearer token sent in `Authorization` header |
+| `endpoint` | `TERRAX_ENDPOINT` | `str` | `http://localhost:3000/v1/traces` | OTLP/HTTP trace ingestion endpoint |
+| `service_name` | `TERRAX_SERVICE_NAME` | `str` | `terrax-python` | Sets OTel `service.name` |
+| `service_version` | `TERRAX_SERVICE_VERSION` | `str` | `0.1.0` | Sets OTel `service.version` |
+| `environment` | `TERRAX_ENVIRONMENT` | `str` | `development` | Sets OTel `deployment.environment` |
+| `capture_input` | `TERRAX_CAPTURE_INPUT` | `bool` | `False` | Capture function arguments by default |
+| `capture_output` | `TERRAX_CAPTURE_OUTPUT` | `bool` | `False` | Capture return values by default |
+| `redact` | `TERRAX_REDACT` | `list[str]` | `None` | Keys to redact (comma-separated in env var) |
+| `max_input_size` | `TERRAX_MAX_INPUT_SIZE` | `int` | `10_000` | Max serialized input length (`>= 0`) |
+| `max_output_size` | `TERRAX_MAX_OUTPUT_SIZE` | `int` | `10_000` | Max serialized output length (`>= 0`) |
+
+Boolean environment variables accept `1`, `true`, `yes`, or `on` (case-insensitive).
+
+## Using a `.env` File
+
+```python
+from dotenv import load_dotenv
+from terrax import init
+
+load_dotenv()
+init()  # reads TERRAX_* environment variables
+```
+
+## Lazy Initialization
+
+If you don't call `terrax.init()` explicitly, `@observe` and `span()` automatically call `ensure_initialized()` and read `TERRAX_*` environment variables on first invocation. If `TERRAX_API_KEY` is missing, initialization silently no-ops without crashing your application.
+
+## Reusing an Existing OpenTelemetry Provider
+
+If your application (or test suite) already installs an OpenTelemetry `TracerProvider`, Terrax reuses it instead of replacing it.
+
+## Lifecycle Helpers
+
+- `configure(...)` — sets global `TerraxConfig` without initializing OpenTelemetry.
+- `get_config()` — returns the active `TerraxConfig` (raises `RuntimeError` if not configured).
+- `initialize_otel()` — idempotently sets up `TracerProvider`, `OTLPSpanExporter`, and `BatchSpanProcessor`.
+- `shutdown()` / `shutdown_otel()` — flushes pending spans and shuts down the Terrax-managed `TracerProvider`.
+- `get_tracer()` — returns the `"terrax"` OpenTelemetry tracer.
+- `current_span()` — returns the currently active OpenTelemetry span.

@@ -1,0 +1,16 @@
+# OpenTelemetry Tracing
+
+Terrax is built directly on **OpenTelemetry (OTel)** — the open standard for distributed tracing, metrics, and logs.
+
+## Why OpenTelemetry?
+
+- **No vendor lock-in** — Spans use standard OTLP/HTTP protobuf export.
+- **Standard GenAI conventions** — Decorators and helpers emit `gen_ai.*` semantic attributes.
+- **Interoperable** — If your app already initializes an OTel `TracerProvider`, Terrax reuses it automatically instead of overwriting it.
+
+## Export Pipeline
+
+1. Your instrumented code creates spans using `trace.get_tracer("terrax")`.
+2. When a span finishes, it is queued into an OpenTelemetry `BatchSpanProcessor`.
+3. Batches are exported asynchronously over HTTP to `TERRAX_ENDPOINT` (default `http://localhost:3000/v1/traces`) with `Authorization: Bearer <TERRAX_API_KEY>`.
+4. Calling `terrax.shutdown()` flushes any remaining queued spans before exit.

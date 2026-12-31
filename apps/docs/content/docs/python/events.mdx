@@ -1,0 +1,20 @@
+# Events
+
+Attach structured, timestamped events to the currently active span using `terrax.event()`.
+
+```python
+from terrax import event
+
+event(
+    "cache.hit",
+    attributes={"key": "query:123", "api_key": "secret"},
+    redact=["api_key"],
+)
+```
+
+## Behavior
+
+- If no span is currently recording, `event()` is a safe no-op.
+- Primitive values (`str`, `int`, `float`, `bool`) are preserved natively.
+- Complex values (dicts, lists, custom objects) are safely JSON-serialized.
+- Redaction applies both global `TERRAX_REDACT` keys and any per-call `redact=[...]` override.

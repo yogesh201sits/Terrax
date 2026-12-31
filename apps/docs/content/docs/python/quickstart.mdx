@@ -1,0 +1,63 @@
+import { Callout } from "nextra/components";
+
+# Quickstart
+
+Instrument your first AI agent with the Terrax Python SDK in a few lines of code.
+
+## 1. Initialize Terrax
+
+Call `terrax.init()` once at application startup, or set `TERRAX_API_KEY` in your environment.
+
+```python
+import terrax
+
+terrax.init(
+    api_key="your-terrax-api-key",
+    service_name="my-agent",
+    environment="development",
+    capture_input=True,
+    capture_output=True,
+)
+```
+
+## 2. Instrument Your Agent
+
+```python
+@terrax.observe_agent(name="support-agent")
+def run_agent(query: str) -> str:
+    docs = retrieve_docs(query)
+    return answer_question(query, docs)
+
+@terrax.observe_retriever
+def retrieve_docs(query: str) -> list[str]:
+    terrax.event("docs.fetched", attributes={"count": 2})
+    return ["Doc 1", "Doc 2"]
+
+@terrax.observe_llm(model="gpt-4o", provider="openai")
+def answer_question(query: str, docs: list[str]) -> str:
+    terrax.set_input([{"role": "user", "content": query}])
+    terrax.set_usage(input_tokens=120, output_tokens=45)
+    answer = "Here is the answer."
+    terrax.set_output([{"role": "assistant", "content": answer}])
+    terrax.set_response(
+        response_id="resp_123",
+        model="gpt-4o",
+        finish_reasons=["stop"],
+    )
+    return answer
+```
+
+## 3. Run and Shut Down
+
+```python
+try:
+    result = run_agent("How does Terrax work?")
+    print(result)
+finally:
+    terrax.shutdown()
+```
+
+<Callout type="info">
+  Always call `terrax.shutdown()` before short-lived scripts exit so the
+  OpenTelemetry `BatchSpanProcessor` flushes all pending spans to Terrax.
+</Callout>

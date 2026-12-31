@@ -1,0 +1,76 @@
+# Examples
+
+Runnable examples are included in `sdk/python/examples/`:
+
+```bash
+python examples/01_basic.py
+python examples/02_async.py
+python examples/03_nested.py
+python examples/04_capture.py
+python examples/05_redaction.py
+python examples/06_custom_attributes.py
+python examples/07_manual_span.py
+python examples/08_genai.py
+python examples/09_events.py
+python examples/10_errors.py
+python examples/11_semantic_decorators.py
+python examples/12_full_agent.py
+```
+
+## Full Agent Example
+
+```python
+from terrax import (
+    init,
+    observe,
+    tool,
+    llm,
+    event,
+    set_provider,
+    set_model,
+    set_operation,
+    set_usage,
+    set_response,
+    set_input,
+    set_output,
+    shutdown,
+)
+
+init(api_key="your-terrax-api-key", service_name="research-agent")
+
+@tool
+def search_documents(query: str):
+    event("search.started", attributes={"query": query})
+    results = ["OpenTelemetry provides distributed tracing."]
+    event("search.completed", attributes={"result_count": len(results)})
+    return results
+
+@llm
+def generate_answer(query: str, context: list[str]):
+    set_provider("openai")
+    set_model("gpt-4o")
+    set_operation("chat")
+    set_input([{"role": "user", "content": query}])
+    set_usage(input_tokens=150, output_tokens=80, reasoning_tokens=20)
+    answer = "OpenTelemetry is an open-source observability framework."
+    set_output([{"role": "assistant", "content": answer}])
+    set_response(response_id="response_123", model="gpt-4o", finish_reasons=["stop"])
+    return answer
+
+@observe(name="research_agent", capture_input=True, capture_output=True)
+def run_agent(query: str):
+    docs = search_documents(query)
+    return {"answer": generate_answer(query, docs), "sources": len(docs)}
+
+try:
+    print(run_agent("What is OpenTelemetry?"))
+finally:
+    shutdown()
+```
+
+## Running Tests
+
+```bash
+cd sdk/python
+pytest
+```

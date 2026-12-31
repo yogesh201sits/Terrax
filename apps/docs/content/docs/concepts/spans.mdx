@@ -1,0 +1,27 @@
+# Traces & Spans
+
+A **trace** represents the end-to-end execution of a request or agent run. A **span** represents a single unit of work inside that trace (an LLM call, a retrieval step, a tool execution, or a custom function).
+
+## Span Types
+
+Terrax defines seven `SpanType` values (`terrax.span.type`):
+
+- `generic` — General instrumented function or block
+- `agent` — High-level AI agent invocation
+- `workflow` — Multi-step pipeline or workflow
+- `llm` — Language model call
+- `tool` — External tool or function execution
+- `retriever` — Document / vector search retrieval
+- `embedding` — Embedding generation call
+
+## Span Tree Example
+
+```text
+research_agent (agent)
+ ├── search_documents (retriever)
+ │    └── event: docs.fetched
+ └── generate_answer (llm)
+      ├── gen_ai.request.model: gpt-4o
+      ├── gen_ai.usage.input_tokens: 150
+      └── gen_ai.usage.output_tokens: 80
+```
